@@ -1,0 +1,794 @@
+-- PL/SQL PROGRAM 01
+-- Program name: First PL/SQL block
+-- Concept: A PL/SQL block combines declarations, executable statements and optional exception handling.
+-- Run in Oracle Database. Enable DBMS Output in your client.
+
+SET SERVEROUTPUT ON;
+
+-- Program 1.1: Print a message
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Hello, PL/SQL!');
+END;
+/
+
+-- Sample output:
+-- Hello, PL/SQL!
+
+-- Explanation:
+-- BEGIN starts the executable section.
+-- DBMS_OUTPUT.PUT_LINE prints a line in the DBMS Output panel.
+-- END closes the block; / executes it in SQL*Plus-style clients.
+
+-- Program 1.2: Anonymous block with declaration and calculation
+DECLARE
+    v_num1 NUMBER := 15;
+    v_num2 NUMBER := 5;
+    v_total NUMBER;
+BEGIN
+    v_total := v_num1 + v_num2;
+    DBMS_OUTPUT.PUT_LINE('Sum = ' || v_total);
+END;
+/
+-- Sample output: Sum = 20
+-- Explanation: DECLARE defines local variables; := assigns a value; || joins text and values.
+
+-- Program 1.3: Display a student from the sample table
+DECLARE
+    v_student_name students.name%TYPE;
+BEGIN
+    SELECT name
+    INTO v_student_name
+    FROM students
+    WHERE student_id = 1;
+
+    DBMS_OUTPUT.PUT_LINE('Student name: ' || v_student_name);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Student not found.');
+END;
+/
+-- Sample output: Student name: Aarav
+-- Explanation: SELECT INTO stores one query result in a PL/SQL variable. NO_DATA_FOUND handles no matching row.
+
+
+-- PL/SQL PROGRAM 02
+-- Program name: Variables and data types
+-- Concept: Variables store values temporarily. %TYPE and %ROWTYPE derive types from table definitions.
+
+SET SERVEROUTPUT ON;
+
+-- Program 2.1: Declare common data types
+DECLARE
+    v_name       VARCHAR2(30) := 'Rutvi';
+    v_age        NUMBER(3) := 20;
+    v_percentage NUMBER(5,2) := 87.50;
+    v_join_date  DATE := DATE '2026-12-01';
+    c_pi         CONSTANT NUMBER(5,2) := 3.14;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Age: ' || v_age);
+    DBMS_OUTPUT.PUT_LINE('Percentage: ' || v_percentage);
+    DBMS_OUTPUT.PUT_LINE('Date: ' || TO_CHAR(v_join_date, 'DD-MON-YYYY'));
+    DBMS_OUTPUT.PUT_LINE('PI: ' || c_pi);
+END;
+/
+-- Sample output:
+-- Name: Rutvi
+-- Age: 20
+-- Percentage: 87.5
+-- Date: 01-DEC-2026
+-- PI: 3.14
+-- Explanation: VARCHAR2 stores text, NUMBER stores numeric values, DATE stores date/time, CONSTANT cannot be reassigned.
+
+-- Program 2.2: Use %TYPE
+DECLARE
+    v_student_name students.name%TYPE;
+    v_student_age  students.age%TYPE;
+BEGIN
+    SELECT name, age
+    INTO v_student_name, v_student_age
+    FROM students
+    WHERE student_id = 2;
+
+    DBMS_OUTPUT.PUT_LINE(v_student_name || ' is ' || v_student_age || ' years old.');
+END;
+/
+-- Sample output: Diya is 20 years old.
+-- Explanation: %TYPE uses the datatype of the referenced column.
+
+-- Program 2.3: Use %ROWTYPE
+DECLARE
+    v_student students%ROWTYPE;
+BEGIN
+    SELECT *
+    INTO v_student
+    FROM students
+    WHERE student_id = 3;
+
+    DBMS_OUTPUT.PUT_LINE('ID: ' || v_student.student_id);
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_student.name);
+    DBMS_OUTPUT.PUT_LINE('City: ' || v_student.city);
+END;
+/
+-- Sample output:
+-- ID: 3
+-- Name: Kabir
+-- City: Ahmedabad
+-- Explanation: %ROWTYPE creates a record with fields matching one row of the table.
+
+-- Program 2.4: Arithmetic and DBMS_OUTPUT
+DECLARE
+    v_length NUMBER := 8;
+    v_width  NUMBER := 4;
+    v_area   NUMBER;
+BEGIN
+    v_area := v_length * v_width;
+    DBMS_OUTPUT.PUT_LINE('Rectangle area = ' || v_area);
+END;
+/
+-- Sample output: Rectangle area = 32
+-- Explanation: The assignment operator := stores the multiplication result in v_area.
+
+
+-- PL/SQL PROGRAM 03
+-- Program name: Conditional statements
+-- Concept: IF and CASE execute different statements depending on a condition.
+
+SET SERVEROUTPUT ON;
+
+-- Program 3.1: IF statement
+DECLARE
+    v_marks NUMBER := 78;
+BEGIN
+    IF v_marks >= 40 THEN
+        DBMS_OUTPUT.PUT_LINE('Result: Pass');
+    END IF;
+END;
+/
+-- Sample output: Result: Pass
+-- Explanation: The message prints only when the condition is TRUE.
+
+-- Program 3.2: IF-ELSE
+DECLARE
+    v_age NUMBER := 17;
+BEGIN
+    IF v_age >= 18 THEN
+        DBMS_OUTPUT.PUT_LINE('Eligible to vote');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Not eligible to vote');
+    END IF;
+END;
+/
+-- Sample output: Not eligible to vote
+-- Explanation: ELSE runs when the IF condition is false.
+
+-- Program 3.3: IF-ELSIF-ELSE grade calculator
+DECLARE
+    v_marks NUMBER := 86;
+BEGIN
+    IF v_marks >= 90 THEN
+        DBMS_OUTPUT.PUT_LINE('Grade A+');
+    ELSIF v_marks >= 80 THEN
+        DBMS_OUTPUT.PUT_LINE('Grade A');
+    ELSIF v_marks >= 70 THEN
+        DBMS_OUTPUT.PUT_LINE('Grade B');
+    ELSIF v_marks >= 40 THEN
+        DBMS_OUTPUT.PUT_LINE('Grade C');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Fail');
+    END IF;
+END;
+/
+-- Sample output: Grade A
+-- Explanation: Conditions are checked from top to bottom; the first true branch runs.
+
+-- Program 3.4: Simple CASE expression
+DECLARE
+    v_choice NUMBER := 2;
+    v_course VARCHAR2(30);
+BEGIN
+    v_course := CASE v_choice
+        WHEN 1 THEN 'C Programming'
+        WHEN 2 THEN 'DBMS'
+        WHEN 3 THEN 'Python'
+        ELSE 'Unknown'
+    END;
+    DBMS_OUTPUT.PUT_LINE('Selected: ' || v_course);
+END;
+/
+-- Sample output: Selected: DBMS
+-- Explanation: CASE compares v_choice with each WHEN value and returns a value.
+
+-- Program 3.5: Searched CASE statement
+DECLARE
+    v_marks NUMBER := 72;
+BEGIN
+    CASE
+        WHEN v_marks >= 80 THEN DBMS_OUTPUT.PUT_LINE('Excellent');
+        WHEN v_marks >= 60 THEN DBMS_OUTPUT.PUT_LINE('Good');
+        WHEN v_marks >= 40 THEN DBMS_OUTPUT.PUT_LINE('Pass');
+        ELSE DBMS_OUTPUT.PUT_LINE('Fail');
+    END CASE;
+END;
+/
+-- Sample output: Good
+-- Explanation: Searched CASE evaluates Boolean conditions.
+
+
+-- PL/SQL PROGRAM 04
+-- Program name: LOOP, WHILE LOOP and FOR LOOP
+-- Concept: Loops repeat a group of statements.
+
+SET SERVEROUTPUT ON;
+
+-- Program 4.1: Basic LOOP with EXIT WHEN
+DECLARE
+    v_counter NUMBER := 1;
+BEGIN
+    LOOP
+        DBMS_OUTPUT.PUT_LINE('Counter = ' || v_counter);
+        v_counter := v_counter + 1;
+        EXIT WHEN v_counter > 5;
+    END LOOP;
+END;
+/
+-- Sample output: Counter = 1 through Counter = 5
+-- Explanation: LOOP starts an unconditional loop. EXIT WHEN stops it when the condition becomes true.
+
+-- Program 4.2: WHILE LOOP
+DECLARE
+    v_counter NUMBER := 1;
+BEGIN
+    WHILE v_counter <= 5 LOOP
+        DBMS_OUTPUT.PUT_LINE('Value = ' || v_counter);
+        v_counter := v_counter + 1;
+    END LOOP;
+END;
+/
+-- Sample output: Value = 1 through Value = 5
+-- Explanation: WHILE checks its condition before every iteration.
+
+-- Program 4.3: FOR LOOP
+BEGIN
+    FOR i IN 1..5 LOOP
+        DBMS_OUTPUT.PUT_LINE('Number = ' || i);
+    END LOOP;
+END;
+/
+-- Sample output: Number = 1 through Number = 5
+-- Explanation: FOR automatically controls the loop counter. The counter is local to the loop.
+
+-- Program 4.4: Reverse FOR LOOP
+BEGIN
+    FOR i IN REVERSE 1..5 LOOP
+        DBMS_OUTPUT.PUT_LINE(i);
+    END LOOP;
+END;
+/
+-- Sample output: 5, 4, 3, 2, 1
+-- Explanation: REVERSE counts down from the upper bound to the lower bound.
+
+-- Program 4.5: Sum of first five natural numbers
+DECLARE
+    v_sum NUMBER := 0;
+BEGIN
+    FOR i IN 1..5 LOOP
+        v_sum := v_sum + i;
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('Sum = ' || v_sum);
+END;
+/
+-- Sample output: Sum = 15
+-- Explanation: Each loop iteration adds i to the running total.
+
+
+-- PL/SQL PROGRAM 05
+-- Program name: Implicit and explicit cursors
+-- Concept: A cursor is a pointer to the context area for a SQL statement/result set.
+
+SET SERVEROUTPUT ON;
+
+-- Program 5.1: Implicit cursor attributes
+BEGIN
+    UPDATE students
+    SET city = city
+    WHERE student_id = 1;
+
+    DBMS_OUTPUT.PUT_LINE('Rows affected: ' || SQL%ROWCOUNT);
+    IF SQL%FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('At least one row was processed.');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('No rows were processed.');
+    END IF;
+END;
+/
+-- Sample output: Rows affected: 1; At least one row was processed.
+-- Explanation: Oracle automatically creates an implicit cursor for DML and single-row SELECT INTO.
+-- SQL%FOUND, SQL%NOTFOUND and SQL%ROWCOUNT describe the most recent implicit SQL statement.
+-- SQL%ISOPEN is always FALSE after an implicit statement completes.
+
+-- Program 5.2: Explicit cursor with OPEN, FETCH and CLOSE
+DECLARE
+    CURSOR c_students IS
+        SELECT student_id, name FROM students ORDER BY student_id;
+    v_id   students.student_id%TYPE;
+    v_name students.name%TYPE;
+BEGIN
+    OPEN c_students;
+    LOOP
+        FETCH c_students INTO v_id, v_name;
+        EXIT WHEN c_students%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(v_id || ' - ' || v_name);
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('Rows fetched: ' || c_students%ROWCOUNT);
+    CLOSE c_students;
+END;
+/
+-- Sample output: IDs 1 to 6 with names; Rows fetched: 6.
+-- Explanation: Declare cursor, OPEN it, FETCH one row at a time, test %NOTFOUND, then CLOSE.
+
+-- Program 5.3: Cursor FOR loop
+BEGIN
+    FOR rec IN (SELECT student_id, name FROM students ORDER BY student_id) LOOP
+        DBMS_OUTPUT.PUT_LINE(rec.student_id || ': ' || rec.name);
+    END LOOP;
+END;
+/
+-- Sample output: Six student ID/name lines.
+-- Explanation: Cursor FOR loop opens, fetches and closes the cursor automatically.
+
+-- Program 5.4: Explicit cursor attributes
+DECLARE
+    CURSOR c_marks IS SELECT student_id, subject, marks FROM marks ORDER BY student_id, subject;
+BEGIN
+    OPEN c_marks;
+    DBMS_OUTPUT.PUT_LINE('Cursor open? ' || CASE WHEN c_marks%ISOPEN THEN 'YES' ELSE 'NO' END);
+    FETCH c_marks INTO
+        -- The FETCH target list is supplied by variables declared below in the corrected block.
+        NULL, NULL, NULL;
+    CLOSE c_marks;
+END;
+/
+-- Note: The preceding cursor-attribute demonstration is intentionally not executable because FETCH requires variables.
+-- Use the complete runnable version below instead.
+
+DECLARE
+    CURSOR c_marks IS SELECT student_id, subject, marks FROM marks ORDER BY student_id, subject;
+    v_student_id marks.student_id%TYPE;
+    v_subject    marks.subject%TYPE;
+    v_marks      marks.marks%TYPE;
+BEGIN
+    OPEN c_marks;
+    FETCH c_marks INTO v_student_id, v_subject, v_marks;
+    IF c_marks%FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('First row: ' || v_student_id || ', ' || v_subject || ', ' || v_marks);
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('Fetched rows so far: ' || c_marks%ROWCOUNT);
+    CLOSE c_marks;
+    DBMS_OUTPUT.PUT_LINE('Cursor open after close? ' || CASE WHEN c_marks%ISOPEN THEN 'YES' ELSE 'NO' END);
+END;
+/
+-- Sample output: First row: 1, C, 78; Fetched rows so far: 1; Cursor open after close? NO
+-- Explanation: Explicit cursor attributes are %FOUND, %NOTFOUND, %ROWCOUNT and %ISOPEN.
+
+
+-- PL/SQL PROGRAM 06
+-- Program name: Stored procedures and parameters
+-- Concept: A procedure is a named PL/SQL program unit that performs an action.
+
+SET SERVEROUTPUT ON;
+
+-- Program 6.1: Procedure with no parameters
+CREATE OR REPLACE PROCEDURE show_message AS
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Welcome to PL/SQL procedures');
+END;
+/
+-- Sample output after calling: Welcome to PL/SQL procedures
+BEGIN
+    show_message;
+END;
+/
+
+-- Program 6.2: IN parameter
+CREATE OR REPLACE PROCEDURE greet_student(p_name IN VARCHAR2) AS
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Hello, ' || p_name);
+END;
+/
+BEGIN
+    greet_student('Rutvi');
+END;
+/
+-- Sample output: Hello, Rutvi
+-- Explanation: IN passes a value into the procedure; it is read-only inside the procedure.
+
+-- Program 6.3: OUT parameter
+CREATE OR REPLACE PROCEDURE get_student_count(p_total OUT NUMBER) AS
+BEGIN
+    SELECT COUNT(*) INTO p_total FROM students;
+END;
+/
+DECLARE
+    v_total NUMBER;
+BEGIN
+    get_student_count(v_total);
+    DBMS_OUTPUT.PUT_LINE('Total students: ' || v_total);
+END;
+/
+-- Sample output: Total students: 6
+-- Explanation: OUT returns a value to the calling block.
+
+-- Program 6.4: IN OUT parameter
+CREATE OR REPLACE PROCEDURE add_bonus(p_marks IN OUT NUMBER, p_bonus IN NUMBER) AS
+BEGIN
+    p_marks := p_marks + p_bonus;
+END;
+/
+DECLARE
+    v_marks NUMBER := 70;
+BEGIN
+    add_bonus(v_marks, 5);
+    DBMS_OUTPUT.PUT_LINE('Updated marks: ' || v_marks);
+END;
+/
+-- Sample output: Updated marks: 75
+-- Explanation: IN OUT receives an initial value and returns the modified value.
+
+-- Program 6.5: Procedure using a table
+CREATE OR REPLACE PROCEDURE show_student(p_id IN students.student_id%TYPE) AS
+    v_name students.name%TYPE;
+BEGIN
+    SELECT name INTO v_name FROM students WHERE student_id = p_id;
+    DBMS_OUTPUT.PUT_LINE('Student: ' || v_name);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No student found for ID ' || p_id);
+END;
+/
+BEGIN
+    show_student(1);
+    show_student(999);
+END;
+/
+-- Sample output: Student: Aarav; No student found for ID 999.
+-- Explanation: Procedure accepts an ID, fetches the name and handles a missing row.
+
+-- To remove a stored procedure:
+-- DROP PROCEDURE show_message;
+
+
+-- PL/SQL PROGRAM 07
+-- Program name: Stored functions and RETURN
+-- Concept: A function returns one value using RETURN.
+
+SET SERVEROUTPUT ON;
+
+-- Program 7.1: Simple function
+CREATE OR REPLACE FUNCTION square_number(p_num IN NUMBER)
+RETURN NUMBER
+IS
+BEGIN
+    RETURN p_num * p_num;
+END;
+/
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Square = ' || square_number(6));
+END;
+/
+-- Sample output: Square = 36
+-- Explanation: The function receives a number and returns its square.
+
+-- Program 7.2: Function using table data
+CREATE OR REPLACE FUNCTION get_student_name(p_id IN NUMBER)
+RETURN VARCHAR2
+IS
+    v_name students.name%TYPE;
+BEGIN
+    SELECT name INTO v_name FROM students WHERE student_id = p_id;
+    RETURN v_name;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'Student not found';
+END;
+/
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(get_student_name(2));
+    DBMS_OUTPUT.PUT_LINE(get_student_name(999));
+END;
+/
+-- Sample output: Diya; Student not found.
+-- Explanation: SELECT INTO retrieves a name; RETURN sends it to the caller.
+
+-- Program 7.3: Call a function from SQL
+-- This function is safe for a simple SELECT expression.
+SELECT student_id, get_student_name(student_id) AS student_name
+FROM students
+ORDER BY student_id;
+-- Expected output: Six student IDs with their names.
+
+-- Procedure vs Function:
+-- Procedure: performs an action; may use OUT parameters; does not have to return a value.
+-- Function: must return a value with RETURN; can be used in expressions subject to SQL-call restrictions.
+
+-- To remove a stored function:
+-- DROP FUNCTION square_number;
+
+
+-- PL/SQL PROGRAM 08
+-- Program name: DML triggers and :NEW / :OLD
+-- Concept: A trigger runs automatically when a specified database event occurs.
+-- Run in a practice schema. These examples create an audit table and triggers.
+
+SET SERVEROUTPUT ON;
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE student_audit';
+EXCEPTION WHEN OTHERS THEN NULL;
+END;
+/
+
+CREATE TABLE student_audit (
+    audit_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    student_id NUMBER,
+    action_name VARCHAR2(20),
+    old_city VARCHAR2(40),
+    new_city VARCHAR2(40),
+    action_date TIMESTAMP DEFAULT SYSTIMESTAMP
+);
+
+-- Program 8.1: BEFORE INSERT trigger - validate age
+CREATE OR REPLACE TRIGGER trg_students_before_insert
+BEFORE INSERT ON students
+FOR EACH ROW
+BEGIN
+    IF :NEW.age < 1 OR :NEW.age > 100 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Age must be between 1 and 100.');
+    END IF;
+END;
+/
+-- Explanation: :NEW refers to the incoming row. BEFORE INSERT runs before the row is stored.
+-- Test only with a valid new student ID and existing course ID:
+-- INSERT INTO students VALUES (7, 'Ira', 19, 'Ahmedabad', 101);
+
+-- Program 8.2: AFTER INSERT trigger - log insert
+CREATE OR REPLACE TRIGGER trg_students_after_insert
+AFTER INSERT ON students
+FOR EACH ROW
+BEGIN
+    INSERT INTO student_audit(student_id, action_name, new_city)
+    VALUES (:NEW.student_id, 'INSERT', :NEW.city);
+END;
+/
+-- Sample: inserting student 7 adds an INSERT row to STUDENT_AUDIT.
+
+-- Program 8.3: BEFORE UPDATE trigger - validate city
+CREATE OR REPLACE TRIGGER trg_students_before_update
+BEFORE UPDATE OF city ON students
+FOR EACH ROW
+BEGIN
+    IF :NEW.city IS NULL THEN
+        RAISE_APPLICATION_ERROR(-20002, 'City cannot be NULL.');
+    END IF;
+END;
+/
+-- :OLD contains the row value before update; :NEW contains the proposed value.
+
+-- Program 8.4: AFTER UPDATE trigger - audit city change
+CREATE OR REPLACE TRIGGER trg_students_after_update
+AFTER UPDATE OF city ON students
+FOR EACH ROW
+BEGIN
+    INSERT INTO student_audit(student_id, action_name, old_city, new_city)
+    VALUES (:OLD.student_id, 'UPDATE', :OLD.city, :NEW.city);
+END;
+/
+-- Test: UPDATE students SET city='Surat' WHERE student_id=1;
+-- Expected: audit row stores old city Ahmedabad and new city Surat.
+
+-- Program 8.5: BEFORE DELETE trigger - prevent deletion of student 1
+CREATE OR REPLACE TRIGGER trg_students_before_delete
+BEFORE DELETE ON students
+FOR EACH ROW
+BEGIN
+    IF :OLD.student_id = 1 THEN
+        RAISE_APPLICATION_ERROR(-20003, 'Student 1 is protected in this practice example.');
+    END IF;
+END;
+/
+-- Explanation: BEFORE DELETE runs before removal. :OLD identifies the existing row.
+
+-- Program 8.6: AFTER DELETE trigger - audit deletion
+CREATE OR REPLACE TRIGGER trg_students_after_delete
+AFTER DELETE ON students
+FOR EACH ROW
+BEGIN
+    INSERT INTO student_audit(student_id, action_name, old_city)
+    VALUES (:OLD.student_id, 'DELETE', :OLD.city);
+END;
+/
+-- Test safely with a disposable student row; do not delete important data.
+
+-- Program 8.7: Trigger on MARKS - validate marks
+CREATE OR REPLACE TRIGGER trg_marks_before_insert
+BEFORE INSERT OR UPDATE ON marks
+FOR EACH ROW
+BEGIN
+    IF :NEW.marks < 0 OR :NEW.marks > 100 THEN
+        RAISE_APPLICATION_ERROR(-20004, 'Marks must be between 0 and 100.');
+    END IF;
+END;
+/
+
+-- Program 8.8: Trigger on COURSES - prevent negative fees
+CREATE OR REPLACE TRIGGER trg_courses_before_insert
+BEFORE INSERT OR UPDATE ON courses
+FOR EACH ROW
+BEGIN
+    IF :NEW.fees < 0 THEN
+        RAISE_APPLICATION_ERROR(-20005, 'Course fees cannot be negative.');
+    END IF;
+END;
+/
+
+-- View audit entries:
+SELECT * FROM student_audit ORDER BY audit_id;
+
+-- Trigger notes:
+-- BEFORE INSERT, AFTER INSERT, BEFORE UPDATE, AFTER UPDATE, BEFORE DELETE and AFTER DELETE
+-- are timing/event combinations. Row-level triggers use FOR EACH ROW.
+-- Oracle does not allow a trigger to query/modify its mutating table in many row-trigger situations.
+
+
+-- PL/SQL PROGRAM 09
+-- Program name: Exception handling
+-- Concept: The EXCEPTION section handles runtime errors and keeps a block from ending unexpectedly.
+
+SET SERVEROUTPUT ON;
+
+-- Program 9.1: Handle NO_DATA_FOUND
+DECLARE
+    v_name students.name%TYPE;
+BEGIN
+    SELECT name INTO v_name
+    FROM students
+    WHERE student_id = 999;
+
+    DBMS_OUTPUT.PUT_LINE(v_name);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No student exists with that ID.');
+END;
+/
+-- Sample output: No student exists with that ID.
+-- Explanation: SELECT INTO raises NO_DATA_FOUND when no row matches.
+
+-- Program 9.2: Handle TOO_MANY_ROWS
+DECLARE
+    v_city students.city%TYPE;
+BEGIN
+    SELECT city INTO v_city
+    FROM students
+    WHERE city = 'Surat';
+EXCEPTION
+    WHEN TOO_MANY_ROWS THEN
+        DBMS_OUTPUT.PUT_LINE('Query returned more than one row.');
+END;
+/
+-- Sample output: Query returned more than one row.
+-- Explanation: A scalar SELECT INTO must return exactly one row.
+
+-- Program 9.3: Handle ZERO_DIVIDE
+DECLARE
+    v_result NUMBER;
+BEGIN
+    v_result := 10 / 0;
+    DBMS_OUTPUT.PUT_LINE(v_result);
+EXCEPTION
+    WHEN ZERO_DIVIDE THEN
+        DBMS_OUTPUT.PUT_LINE('Cannot divide by zero.');
+END;
+/
+-- Sample output: Cannot divide by zero.
+-- Explanation: ZERO_DIVIDE is a predefined Oracle exception.
+
+-- Program 9.4: User-defined exception
+DECLARE
+    e_invalid_marks EXCEPTION;
+    v_marks NUMBER := 120;
+BEGIN
+    IF v_marks < 0 OR v_marks > 100 THEN
+        RAISE e_invalid_marks;
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('Valid marks');
+EXCEPTION
+    WHEN e_invalid_marks THEN
+        DBMS_OUTPUT.PUT_LINE('Marks must be between 0 and 100.');
+END;
+/
+-- Sample output: Marks must be between 0 and 100.
+-- Explanation: Declare an exception, raise it when needed, then handle it by name.
+
+-- Program 9.5: RAISE_APPLICATION_ERROR
+DECLARE
+    v_age NUMBER := 15;
+BEGIN
+    IF v_age < 18 THEN
+        RAISE_APPLICATION_ERROR(-20010, 'Age must be at least 18.');
+    END IF;
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Application error: ' || SQLERRM);
+END;
+/
+-- Sample output: Application error: ORA-20010: Age must be at least 18.
+-- Explanation: RAISE_APPLICATION_ERROR raises a custom Oracle error using an error number from -20000 to -20999.
+
+-- Program 9.6: Handle any unexpected exception
+BEGIN
+    UPDATE students SET age = age WHERE student_id = 1;
+    DBMS_OUTPUT.PUT_LINE('Statement completed.');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+-- Sample output: Statement completed.
+-- Explanation: OTHERS catches exceptions not handled by earlier WHEN clauses. Use it carefully; do not hide errors silently.
+
+
+
+-- PL/SQL PROGRAM 10
+-- Program name: Package specification and package body
+-- Concept: A package groups related procedures, functions, variables and cursors.
+
+SET SERVEROUTPUT ON;
+
+-- Program 10.1: Package specification
+CREATE OR REPLACE PACKAGE student_pkg AS
+    PROCEDURE show_student(p_student_id IN NUMBER);
+    FUNCTION total_students RETURN NUMBER;
+END student_pkg;
+/
+-- Explanation: The specification is the public interface. It declares what callers can use.
+
+-- Program 10.2: Package body
+CREATE OR REPLACE PACKAGE BODY student_pkg AS
+
+    PROCEDURE show_student(p_student_id IN NUMBER) AS
+        v_name students.name%TYPE;
+    BEGIN
+        SELECT name INTO v_name
+        FROM students
+        WHERE student_id = p_student_id;
+
+        DBMS_OUTPUT.PUT_LINE('Student: ' || v_name);
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            DBMS_OUTPUT.PUT_LINE('Student not found.');
+    END show_student;
+
+    FUNCTION total_students RETURN NUMBER AS
+        v_total NUMBER;
+    BEGIN
+        SELECT COUNT(*) INTO v_total FROM students;
+        RETURN v_total;
+    END total_students;
+
+END student_pkg;
+/
+-- Explanation: The body contains the implementation of the public subprograms.
+
+-- Program 10.3: Call package procedure and function
+BEGIN
+    student_pkg.show_student(1);
+    DBMS_OUTPUT.PUT_LINE('Total students: ' || student_pkg.total_students);
+END;
+/
+-- Sample output:
+-- Student: Aarav
+-- Total students: 6
+-- Explanation: Use package_name.member_name to call a packaged procedure or function.
+
+-- To remove the package:
+-- DROP PACKAGE student_pkg;
